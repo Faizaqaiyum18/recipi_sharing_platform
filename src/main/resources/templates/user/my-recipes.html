@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('My Recipes')}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div th:replace="~{fragments/header :: alerts}"></div>
+
+<main class="container my-4">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-journal-bookmark text-primary me-2"></i>My Recipes</h2>
+            <p class="text-muted mb-0">View, edit, and track the status of all your submitted recipes</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a th:href="@{/share-recipe}" class="btn btn-primary text-white">
+                <i class="bi bi-plus-circle me-1"></i>Share New Recipe
+            </a>
+        </div>
+    </div>
+
+    <!-- Recipes Table / Card layout -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden" th:if="${not #lists.isEmpty(recipes)}">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 80px;">Preview</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Rating</th>
+                        <th>Date Submitted</th>
+                        <th class="text-end" style="min-width: 180px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${recipes}">
+                        <td>
+                            <img th:src="${r.image != null ? r.image : 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=800&q=80'}"
+                                 alt="Recipe Thumbnail" class="rounded-3 shadow-sm" style="width: 55px; height: 50px; object-fit: cover;">
+                        </td>
+                        <td>
+                            <strong class="d-block text-dark" th:text="${r.title}">Paneer Butter Masala</strong>
+                            <small class="text-muted">
+                                <span th:text="${r.preparationTime} + 'm prep'">15m</span> &bull;
+                                <span th:text="${r.cookingTime} + 'm cook'">25m</span>
+                            </small>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary" th:text="${r.category}">Lunch</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${r.status == 'APPROVED' ? 'badge-approved' : (r.status == 'PENDING' ? 'badge-pending' : 'badge-rejected')}"
+                                  th:text="${r.status}">PENDING</span>
+                        </td>
+                        <td>
+                            <div class="star-rating small">
+                                <i class="bi bi-star-fill"></i>
+                                <span class="fw-bold text-dark" th:text="${r.averageRating}">4.5</span>
+                                <small class="text-muted" th:text="'(' + ${r.ratingCount} + ')'">(2)</small>
+                            </div>
+                        </td>
+                        <td th:text="${#temporals.format(r.createdAt, 'dd-MMM-yyyy')}">09-10-2026</td>
+                        <td class="text-end">
+                            <a th:href="@{'/recipes/view/' + ${r.id}}" class="btn btn-sm btn-outline-primary me-1" title="View Public Page">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a th:href="@{'/recipes/edit/' + ${r.id}}" class="btn btn-sm btn-outline-warning me-1" title="Edit Recipe">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            <form th:action="@{'/recipes/delete/' + ${r.id}}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to permanently delete this recipe?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Recipe">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${#lists.isEmpty(recipes)}" class="text-center py-5 bg-white rounded-4 shadow-sm">
+        <i class="bi bi-journal-plus fs-1 text-muted"></i>
+        <h4 class="mt-3 text-secondary">You haven't shared any recipes yet</h4>
+        <p class="text-muted mb-4">Start sharing your secret recipes with friends and food enthusiasts worldwide!</p>
+        <a th:href="@{/share-recipe}" class="btn btn-primary text-white">Share Your First Recipe</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

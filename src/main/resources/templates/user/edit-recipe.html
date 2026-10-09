@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Edit Recipe')}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div th:replace="~{fragments/header :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="stat-icon bg-warning-subtle text-warning me-3">
+                        <i class="bi bi-pencil-square fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">Edit Recipe</h3>
+                        <p class="text-muted small mb-0">Modify recipe details. Editing will set status to PENDING for admin review.</p>
+                    </div>
+                </div>
+
+                <form th:action="@{'/recipes/edit/' + ${recipe.id}}" th:object="${recipe}" method="post">
+                    <!-- Title -->
+                    <div class="mb-3">
+                        <label for="title" class="form-label fw-semibold">Recipe Title <span class="text-danger">*</span></label>
+                        <input type="text" id="title" th:field="*{title}" class="form-control" required autofocus>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                    </div>
+
+                    <!-- Category & Image -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="category" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                            <select id="category" th:field="*{category}" class="form-select" required>
+                                <option value="Breakfast">Breakfast</option>
+                                <option value="Lunch">Lunch</option>
+                                <option value="Dinner">Dinner</option>
+                                <option value="Seafood">Seafood</option>
+                                <option value="Dessert">Dessert</option>
+                                <option value="Beverage">Beverage</option>
+                                <option value="Snacks">Snacks</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="image" class="form-label fw-semibold">Photo / Image URL</label>
+                            <input type="url" id="image" th:field="*{image}" class="form-control" placeholder="https://example.com/photo.jpg">
+                        </div>
+                    </div>
+
+                    <!-- Prep & Cooking times -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="preparationTime" class="form-label fw-semibold">Preparation Time (minutes) <span class="text-danger">*</span></label>
+                            <input type="number" id="preparationTime" th:field="*{preparationTime}" class="form-control" min="1" max="600" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="cookingTime" class="form-label fw-semibold">Cooking Time (minutes) <span class="text-danger">*</span></label>
+                            <input type="number" id="cookingTime" th:field="*{cookingTime}" class="form-control" min="1" max="600" required>
+                        </div>
+                    </div>
+
+                    <!-- Ingredients -->
+                    <div class="mb-3">
+                        <label for="ingredients" class="form-label fw-semibold">Ingredients <span class="text-danger">*</span></label>
+                        <textarea id="ingredients" th:field="*{ingredients}" class="form-control" rows="5" required></textarea>
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="mb-4">
+                        <label for="instructions" class="form-label fw-semibold">Cooking Instructions <span class="text-danger">*</span></label>
+                        <textarea id="instructions" th:field="*{instructions}" class="form-control" rows="6" required></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a th:href="@{/my-recipes}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 text-white fw-semibold">
+                            <i class="bi bi-check2-circle me-1"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Manage Recipes')}"></head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div th:replace="~{fragments/header :: alerts}"></div>
+
+<main class="container my-4">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-journal-check text-primary me-2"></i>Recipe Management</h2>
+            <p class="text-muted mb-0">Review submitted recipes, approve or reject submissions, and manage platform content.</p>
+        </div>
+        <!-- Status Filter Tabs -->
+        <div class="mt-3 mt-md-0 btn-group" role="group">
+            <a th:href="@{/admin/recipes(status='ALL')}" class="btn btn-sm"
+               th:classappend="${currentStatus == 'ALL' ? 'btn-primary text-white' : 'btn-outline-secondary'}">All</a>
+            <a th:href="@{/admin/recipes(status='PENDING')}" class="btn btn-sm"
+               th:classappend="${currentStatus == 'PENDING' ? 'btn-warning text-dark' : 'btn-outline-warning'}">Pending</a>
+            <a th:href="@{/admin/recipes(status='APPROVED')}" class="btn btn-sm"
+               th:classappend="${currentStatus == 'APPROVED' ? 'btn-success text-white' : 'btn-outline-success'}">Approved</a>
+            <a th:href="@{/admin/recipes(status='REJECTED')}" class="btn btn-sm"
+               th:classappend="${currentStatus == 'REJECTED' ? 'btn-danger text-white' : 'btn-outline-danger'}">Rejected</a>
+        </div>
+    </div>
+
+    <!-- Recipes Table -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden" th:if="${not #lists.isEmpty(recipes)}">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 60px;">ID</th>
+                        <th>Recipe Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Date Submitted</th>
+                        <th>Status</th>
+                        <th class="text-end" style="min-width: 220px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${recipes}">
+                        <td class="fw-bold text-muted" th:text="${r.id}">1</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img th:src="${r.image != null ? r.image : 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=800&q=80'}"
+                                     class="rounded-2" style="width: 45px; height: 40px; object-fit: cover;">
+                                <div>
+                                    <strong class="d-block text-dark" th:text="${r.title}">Paneer Butter Masala</strong>
+                                    <small class="text-muted" th:text="${r.totalTime} + ' mins total'">30 mins</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-dark" th:text="${r.user.name}">Author</span>
+                            <br><small class="text-muted" th:text="${r.user.email}">author@example.com</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary" th:text="${r.category}">Dinner</span>
+                        </td>
+                        <td th:text="${#temporals.format(r.createdAt, 'dd-MMM-yyyy')}">09-10-2026</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${r.status == 'APPROVED' ? 'badge-approved' : (r.status == 'PENDING' ? 'badge-pending' : 'badge-rejected')}"
+                                  th:text="${r.status}">PENDING</span>
+                        </td>
+                        <td class="text-end">
+                            <!-- View Button -->
+                            <a th:href="@{'/recipes/view/' + ${r.id}}" class="btn btn-sm btn-outline-primary me-1" title="View details">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+
+                            <!-- Approve Button -->
+                            <form th:if="${r.status != 'APPROVED'}" th:action="@{'/admin/recipes/approve/' + ${r.id}}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success me-1" title="Approve recipe">
+                                    <i class="bi bi-check-lg"></i> Approve
+                                </button>
+                            </form>
+
+                            <!-- Reject Button -->
+                            <form th:if="${r.status != 'REJECTED'}" th:action="@{'/admin/recipes/reject/' + ${r.id}}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-warning me-1" title="Reject recipe">
+                                    <i class="bi bi-x-lg"></i> Reject
+                                </button>
+                            </form>
+
+                            <!-- Delete Button -->
+                            <form th:action="@{'/admin/recipes/delete/' + ${r.id}}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to permanently delete this recipe?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete recipe">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${#lists.isEmpty(recipes)}" class="text-center py-5 bg-white rounded-4 shadow-sm">
+        <i class="bi bi-inbox fs-1 text-muted"></i>
+        <h4 class="mt-3 text-secondary">No recipes found for this filter</h4>
+        <p class="text-muted">Select 'All' tab to view all platform recipes.</p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

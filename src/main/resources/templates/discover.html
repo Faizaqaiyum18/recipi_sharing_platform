@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Discover Recipes')}"></head>
+<body>
+
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div th:replace="~{fragments/header :: alerts}"></div>
+
+<main class="container my-4">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-compass text-warning me-2"></i>Discover Recipes</h2>
+            <p class="text-muted mb-0">Explore mouthwatering culinary creations shared by our community</p>
+        </div>
+        <div class="mt-3 mt-md-0" th:if="${currentUser != null and not currentUser.admin}">
+            <a th:href="@{/share-recipe}" class="btn btn-primary text-white">
+                <i class="bi bi-plus-circle me-1"></i>Share a Recipe
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <form th:action="@{/discover}" method="get" class="row g-2 align-items-center">
+            <div class="col-md-7">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0 text-muted">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="search" th:value="${searchKeyword}" class="form-control border-start-0"
+                           placeholder="Search by recipe title or category...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="All" th:selected="${selectedCategory == null or selectedCategory == 'All'}">All Categories</option>
+                    <option value="Breakfast" th:selected="${selectedCategory == 'Breakfast'}">Breakfast</option>
+                    <option value="Lunch" th:selected="${selectedCategory == 'Lunch'}">Lunch</option>
+                    <option value="Dinner" th:selected="${selectedCategory == 'Dinner'}">Dinner</option>
+                    <option value="Seafood" th:selected="${selectedCategory == 'Seafood'}">Seafood</option>
+                    <option value="Dessert" th:selected="${selectedCategory == 'Dessert'}">Dessert</option>
+                    <option value="Beverage" th:selected="${selectedCategory == 'Beverage'}">Beverage</option>
+                    <option value="Snacks" th:selected="${selectedCategory == 'Snacks'}">Snacks</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary w-100 text-white">Filter</button>
+                <a th:href="@{/discover}" class="btn btn-outline-secondary" title="Reset Filters"><i class="bi bi-arrow-counterclockwise"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Active filter notification -->
+    <div th:if="${searchKeyword != null and not #strings.isEmpty(searchKeyword)}" class="alert alert-info py-2 d-flex justify-content-between align-items-center">
+        <span>Showing results for search query: <strong th:text="${searchKeyword}">query</strong></span>
+        <a th:href="@{/discover}" class="btn-close" aria-label="Clear"></a>
+    </div>
+
+    <!-- Recipe Grid -->
+    <div class="row g-4" th:if="${not #lists.isEmpty(recipes)}">
+        <div class="col-md-6 col-lg-4" th:each="recipe : ${recipes}">
+            <div class="card h-100 recipe-card">
+                <img th:src="${recipe.image != null ? recipe.image : 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=800&q=80'}"
+                     class="card-img-top" th:alt="${recipe.title}">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-secondary rounded-pill px-3 py-1" th:text="${recipe.category}">Category</span>
+                        <div class="star-rating small">
+                            <i class="bi bi-star-fill"></i>
+                            <span class="fw-bold text-dark" th:text="${recipe.averageRating}">4.5</span>
+                            <span class="text-muted" th:text="'(' + ${recipe.ratingCount} + ')'">(0)</span>
+                        </div>
+                    </div>
+
+                    <h5 class="card-title fw-bold text-dark mb-1" th:text="${recipe.title}">Recipe Title</h5>
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-person me-1"></i>By <span th:text="${recipe.user.name}">Author</span>
+                    </p>
+
+                    <div class="d-flex gap-3 text-secondary small mb-3">
+                        <span><i class="bi bi-hourglass-split me-1 text-warning"></i>Prep: <span th:text="${recipe.preparationTime} + 'm'">15m</span></span>
+                        <span><i class="bi bi-fire me-1 text-danger"></i>Cook: <span th:text="${recipe.cookingTime} + 'm'">20m</span></span>
+                        <span><i class="bi bi-chat-dots me-1 text-primary"></i><span th:text="${recipe.commentCount}">0</span></span>
+                    </div>
+
+                    <!-- Short ingredients snippet -->
+                    <p class="text-muted small mb-3 text-truncate" th:text="${recipe.ingredients}">Ingredients preview</p>
+
+                    <div class="mt-auto">
+                        <a th:href="@{'/recipes/view/' + ${recipe.id}}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-eye me-1"></i>View Full Recipe
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${#lists.isEmpty(recipes)}" class="text-center py-5 bg-white rounded-4 shadow-sm my-4">
+        <i class="bi bi-search fs-1 text-muted"></i>
+        <h4 class="mt-3 text-secondary">No recipes found matching your criteria</h4>
+        <p class="text-muted mb-4">Try searching with a different keyword or category.</p>
+        <a th:href="@{/discover}" class="btn btn-outline-primary">Browse All Recipes</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>
